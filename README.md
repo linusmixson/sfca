@@ -221,15 +221,10 @@ Starting from a clean initial engine (v1), three serialized, uncontended optimiz
 
 ## Native macOS 120 Hz Metal App (`SFCA.app`)
 
-A standalone signed macOS `.app` bundle (`build/SFCA.app`, custom glowing Wolfram `vn-ot:942` fractal icon, native menu bar, and **29 curated & board-scaled procedural starting states** that automatically adapt to the selected rule and grid dimensions). Grids stay permanently resident in Private GPU VRAM (`247 GB/s`), render directly from bit-packed / byte-packed compute buffers using hardware `popcount()` super-sampling, and support both **120 Hz VSync Interactive Mode** and **Uncapped Async Turbo Mode**.
+A standalone **Developer ID signed & Apple notarized** macOS `.app` bundle (`build/SFCA.app`, custom glowing Wolfram `vn-ot:942` fractal icon, native menu bar, and **29 curated & board-scaled procedural starting states** that automatically adapt to the selected rule and grid dimensions). Grids stay permanently resident in Private GPU VRAM (`247 GB/s`), render directly from bit-packed / byte-packed compute buffers using hardware `popcount()` super-sampling, and support both **120 Hz VSync Interactive Mode** and **Uncapped Async Turbo Mode**.
 
-### Download Prebuilt Release (v0.1.0 — Apple Silicon macOS 14+)
-Download `SFCA-0.1.0-macos-arm64.zip` from [GitHub Releases](https://github.com/linusmixson/sfca/releases/tag/v0.1.0), unzip, and drag `SFCA.app` into `/Applications`. Because the bundle is ad-hoc signed without a paid Apple Developer ID, clear the macOS quarantine attribute once before first launch:
-
-```bash
-xattr -dr com.apple.quarantine /Applications/SFCA.app
-open /Applications/SFCA.app
-```
+### Download Prebuilt Release (v0.1.0 — Apple Silicon macOS 14+, Signed & Notarized)
+Download `SFCA-0.1.0-macos-arm64.zip` from [GitHub Releases](https://github.com/linusmixson/sfca/releases/tag/v0.1.0), unzip, drag `SFCA.app` into `/Applications`, and double-click to launch — it is Developer ID signed with Hardened Runtime, notarized by Apple, and stapled for offline Gatekeeper verification (no quarantine workaround needed).
 
 ### Launch from Local Build
 ```bash

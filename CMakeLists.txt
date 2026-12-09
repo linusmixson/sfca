@@ -74,7 +74,15 @@ set_target_properties(SFCA PROPERTIES
     MACOSX_BUNDLE_GUI_IDENTIFIER "com.sfca.wolfram2d"
     MACOSX_BUNDLE_ICON_FILE "AppIcon.icns"
 )
-add_custom_command(TARGET SFCA POST_BUILD
-    COMMAND codesign --force --deep --sign - "$<TARGET_BUNDLE_DIR:SFCA>"
-    COMMENT "Ad-hoc signing SFCA.app bundle"
-)
+set(SFCA_SIGN_IDENTITY "-" CACHE STRING "Code signing identity for SFCA.app ('-' for ad-hoc or Developer ID Application)")
+if(SFCA_SIGN_IDENTITY STREQUAL "-")
+    add_custom_command(TARGET SFCA POST_BUILD
+        COMMAND codesign --force --deep --sign "-" "$<TARGET_BUNDLE_DIR:SFCA>"
+        COMMENT "Ad-hoc signing SFCA.app bundle"
+    )
+else()
+    add_custom_command(TARGET SFCA POST_BUILD
+        COMMAND codesign --force --deep --options runtime --timestamp --sign "${SFCA_SIGN_IDENTITY}" "$<TARGET_BUNDLE_DIR:SFCA>"
+        COMMENT "Developer ID signing SFCA.app bundle with Hardened Runtime"
+    )
+endif()
