@@ -182,13 +182,23 @@ Measured uncontended on **Apple M5 Pro** (18 CPU cores: 6 Super [128KB L1D / 16M
 
 | Category | Published Reference | `sfca` on Apple M5 Pro | Notes |
 |---|---|---|---|
-| **Arbitrary Random 512-Bit 2D Rules** ($2^{512}$ space) | Naive LUTs: ~1–20 Gc/s | **1.015 Tcells/s** (`71.4` ARM64 / `85.5` GPU ops) | Automatic `MITM4` synthesis + Hybrid CPU+GPU |
-| **Apple Silicon / Metal Dense GoL** | Tens to low hundreds Gc/s (`0.988 Tc/s` 1-step DRAM wall) | **5.01 Tcells/s** Hybrid / **4.00 Tc/s** GPU / **3.97 Tc/s** Live UI | **5.07×** past 1-step DRAM wall; **99.1%** retained in Retina UI |
-| **CPU-Only SIMD GoL** | Multi-core desktop AVX-512 `VPTERNLOG`: ~0.2–1.0 Tc/s | **1.83 Tcells/s** GoL / **2.09 Tcells/s** `vn-ot:942` | Laptop 18-core ARM64 `2×NEON + 1×/2×Scalar` dual-issue |
-| **Academic GPU BPBC Benchmark** | Fujita, Nakano & Ito (GTX TITAN X, 336 GB/s): **1.35–1.69 Tc/s** | **5.01 Tcells/s** GoL / **7.25 Tcells/s** `vn-ot:942` | **3.0×–3.7×** faster on a laptop (CPU alone beats TITAN X!) |
-| **450W–700W RTX 4090 / H100 CUDA `LOP3`** | ~15–28 Tc/s hardcoded GoL (1–3 TB/s, ~5× GPU ALUs) | **20.3–29.4 Gc/s per GB/s** (`5.01–7.25 Tc/s` @ `247 GB/s`) | Matches/exceeds top CUDA efficiency per GB/s & per watt |
-| **Multi-State ($k=3,4$) Dense 2D CA** | Byte-grid DRAM wall: `123.5 Gc/s` on M5 Pro | **1.10 Tcells/s** GPU VRAM / **452 Gc/s** CPU-only | 2-bit-sliced runtime-JIT Wallace compressor |
-| **Universal HashLife** | Golly (GoL-specialized C++) | **0.10 ms** ($10^9$ GoL) / **0.23 ms** ($10^8$ `vn-ot:942`) | Works for **any** 512-bit Wolfram rule via NEON JIT |
+| **Arbitrary Random 512-Bit 2D Rules** ($2^{512}$ space) | Standard 2D CA simulators [6] fall back to LUTs (~1–20 Gc/s) | **1.015 Tcells/s** (`71.4` ARM64 / `85.5` GPU ops) | Automatic `MITM4` synthesis + Hybrid CPU+GPU |
+| **Apple Silicon / Metal Dense GoL** | Typical Metal engines: tens–hundreds Gc/s; 1-step M5 Pro DRAM ceiling = `0.988 Tc/s` [7] | **5.01 Tcells/s** Hybrid / **4.00 Tc/s** GPU / **3.97 Tc/s** Live UI | **5.07×** past 1-step DRAM wall; **99.1%** retained in Retina UI |
+| **CPU-Only SIMD GoL** | Multi-core desktop AVX-512 `VPTERNLOG` engines: ~0.2–1.0 Tc/s [3] | **1.83 Tcells/s** GoL / **2.09 Tcells/s** `vn-ot:942` | Laptop 18-core ARM64 `2×NEON + 1×/2×Scalar` dual-issue |
+| **Academic GPU BPBC Benchmark** | Fujita, Nakano & Ito (GTX TITAN X, 336 GB/s): **1.35–1.69 Tc/s** [1] | **5.01 Tcells/s** GoL / **7.25 Tcells/s** `vn-ot:942` | **3.0×–3.7×** faster on a laptop (CPU alone beats TITAN X!) |
+| **450W–700W RTX 4090 / H100 CUDA `LOP3`** | Peak multi-step CUDA scaling bounds: ~15–28 Tc/s hardcoded GoL (1–3 TB/s, ~5× GPU ALUs) [2][3] | **20.3–29.4 Gc/s per GB/s** (`5.01–7.25 Tc/s` @ `247 GB/s`) | Matches/exceeds top CUDA efficiency per GB/s & per watt |
+| **Multi-State ($k=3,4$) Dense 2D CA** | 1-step byte-grid DRAM ceiling = `123.5 Gc/s` on M5 Pro [7] | **1.10 Tcells/s** GPU VRAM / **452 Gc/s** CPU-only | 2-bit-sliced runtime-JIT Wallace compressor |
+| **Universal HashLife** | Gosper (1984) [4]; Golly & `lifelib` (GoL/Life-like C++) [5] | **0.10 ms** ($10^9$ GoL) / **0.23 ms** ($10^8$ `vn-ot:942`) | Works for **any** 512-bit Wolfram rule via NEON JIT |
+
+### References
+
+1. **T. Fujita, K. Nakano, and Y. Ito**, *"Fast Simulation of Conway's Game of Life using Bitwise Parallel Bulk Computation on a GPU,"* *International Journal of Foundations of Computer Science (IJFCS)*, Vol. 27, No. 8, pp. 981–1003, 2016. DOI: [10.1142/S0129054116500404](https://doi.org/10.1142/S0129054116500404) *(reports 1.35–1.69 Tcells/s on an NVIDIA GeForce GTX TITAN X).*
+2. **M. Fišer**, *Conway's Game of Life on GPU using CUDA*, project write-up & source: [marekfiser.com](https://marekfiser.com/Projects/Conways-Game-of-Life-on-GPU-using-CUDA) / [NightElfik/Game-of-life-CUDA](https://github.com/NightElfik/Game-of-life-CUDA).
+3. **Binary Banter**, *fast-game-of-life* (CPU SIMD `AVX-512`/`VPTERNLOG` & CUDA `LOP3` bit-parallel implementations): [binary-banter/fast-game-of-life](https://github.com/binary-banter/fast-game-of-life).
+4. **R. W. Gosper**, *"Exploiting Regularities in Large Cellular Spaces,"* *Physica D: Nonlinear Phenomena*, Vol. 10, Issues 1–2, pp. 75–80, 1984. DOI: [10.1016/0167-2789(84)90251-3](https://doi.org/10.1016/0167-2789(84)90251-3).
+5. **A. Trevorrow and T. Rokicki**, *Golly* ([golly.sourceforge.io](https://golly.sourceforge.io/) / [SourceForge](https://sourceforge.net/projects/golly/)); **A. P. Goucher**, *lifelib* ([gitlab.com/apgoucher/lifelib](https://gitlab.com/apgoucher/lifelib)).
+6. **S. Wolfram**, *A New Kind of Science*, Wolfram Media, 2002, Ch. 5, [p. 171](https://www.wolframscience.com/nks/p171--two-dimensional-cellular-automata/) & [Notes p. 927](https://www.wolframscience.com/nks/notes-5-2--two-dimensional-cellular-automata/); **Wolfram Research**, [`CellularAutomaton` Documentation](https://reference.wolfram.com/language/ref/CellularAutomaton.html).
+7. **Apple M5 Pro Hardware Roofline**: Empirically measured on this machine (`247.0 GB/s` GPU Private DRAM → `988 Gcells/s` 1-step 1-bit ceiling and `123.5 Gcells/s` 1-step 1-byte ceiling; `239.0 GB/s` 18-core CPU DRAM; `110.25 T bit-ops/s` 20-core GPU bitwise ALU; `24.94 T bit-ops/s` 18-core NEON; `6.48 T bit-ops/s` 3-unit SME2).
 
 ---
 
