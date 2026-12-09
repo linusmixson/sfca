@@ -1,0 +1,10 @@
+build/
+.DS_Store
+*.zip
+*.tar.gz
+*.dylib
+*.o
+*.a
+.vscode/
+.idea/
+CMakeUserPresets.json
